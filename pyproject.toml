@@ -39,7 +39,7 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "requests>=2.31,<3",
+    "requests>=2.34.2,<3",
     "pydantic>=2.5,<3",
 ]
 
