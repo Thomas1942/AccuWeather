@@ -1,0 +1,89 @@
+{
+  "Headline": {
+    "EffectiveDate": "2026-07-31T07:00:00+10:00",
+    "EffectiveEpochDate": 1785445200,
+    "Severity": 4,
+    "Text": "Pleasant this weekend",
+    "Category": "mild",
+    "EndDate": "2026-08-02T19:00:00+10:00",
+    "EndEpochDate": 1785661200,
+    "MobileLink": "http://www.accuweather.com/en/au/sydney/22889/daily-weather-forecast/22889",
+    "Link": "http://www.accuweather.com/en/au/sydney/22889/daily-weather-forecast/22889"
+  },
+  "DailyForecasts": [
+    {
+      "Date": "2026-07-31T07:00:00+10:00",
+      "EpochDate": 1785445200,
+      "Temperature": {
+        "Minimum": { "Value": 8.4, "Unit": "C", "UnitType": 17 },
+        "Maximum": { "Value": 17.2, "Unit": "C", "UnitType": 17 }
+      },
+      "Day": {
+        "Icon": 3,
+        "IconPhrase": "Partly sunny",
+        "HasPrecipitation": false,
+        "Wind": {
+          "Speed": { "Value": 15.0, "Unit": "km/h", "UnitType": 7 },
+          "Direction": { "Degrees": 250, "Localized": "WSW", "English": "WSW" }
+        },
+        "WindGust": {
+          "Speed": { "Value": 32.0, "Unit": "km/h", "UnitType": 7 }
+        },
+        "PrecipitationProbability": 8
+      },
+      "Night": {
+        "Icon": 34,
+        "IconPhrase": "Mostly clear",
+        "HasPrecipitation": false,
+        "Wind": {
+          "Speed": { "Value": 9.0, "Unit": "km/h", "UnitType": 7 },
+          "Direction": { "Degrees": 232, "Localized": "SW", "English": "SW" }
+        },
+        "WindGust": {
+          "Speed": { "Value": 17.0, "Unit": "km/h", "UnitType": 7 }
+        },
+        "PrecipitationProbability": 3
+      },
+      "Sources": ["AccuWeather"],
+      "MobileLink": "http://www.accuweather.com/en/au/sydney/22889/daily-weather-forecast/22889?day=1",
+      "Link": "http://www.accuweather.com/en/au/sydney/22889/daily-weather-forecast/22889?day=1"
+    },
+    {
+      "Date": "2026-08-01T07:00:00+10:00",
+      "EpochDate": 1785531600,
+      "Temperature": {
+        "Minimum": { "Value": 9.1, "Unit": "C", "UnitType": 17 },
+        "Maximum": { "Value": 18.9, "Unit": "C", "UnitType": 17 }
+      },
+      "Day": {
+        "Icon": 14,
+        "IconPhrase": "Partly sunny w/ showers",
+        "HasPrecipitation": true,
+        "Wind": {
+          "Speed": { "Value": 20.4, "Unit": "km/h", "UnitType": 7 },
+          "Direction": { "Degrees": 290, "Localized": "WNW", "English": "WNW" }
+        },
+        "WindGust": {
+          "Speed": { "Value": 38.9, "Unit": "km/h", "UnitType": 7 }
+        },
+        "PrecipitationProbability": 25
+      },
+      "Night": {
+        "Icon": 38,
+        "IconPhrase": "Mostly cloudy",
+        "HasPrecipitation": false,
+        "Wind": {
+          "Speed": { "Value": 11.1, "Unit": "km/h", "UnitType": 7 },
+          "Direction": { "Degrees": 262, "Localized": "W", "English": "W" }
+        },
+        "WindGust": {
+          "Speed": { "Value": 20.4, "Unit": "km/h", "UnitType": 7 }
+        },
+        "PrecipitationProbability": 12
+      },
+      "Sources": ["AccuWeather"],
+      "MobileLink": "http://www.accuweather.com/en/au/sydney/22889/daily-weather-forecast/22889?day=2",
+      "Link": "http://www.accuweather.com/en/au/sydney/22889/daily-weather-forecast/22889?day=2"
+    }
+  ]
+}

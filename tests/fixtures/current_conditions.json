@@ -1,0 +1,36 @@
+[
+  {
+    "LocalObservationDateTime": "2026-07-31T13:31:00+10:00",
+    "EpochTime": 1785468660,
+    "WeatherText": "Sunny",
+    "WeatherIcon": 1,
+    "HasPrecipitation": false,
+    "PrecipitationType": null,
+    "IsDayTime": true,
+    "Temperature": {
+      "Metric": { "Value": 17.2, "Unit": "C", "UnitType": 17 },
+      "Imperial": { "Value": 63.0, "Unit": "F", "UnitType": 18 }
+    },
+    "RealFeelTemperature": {
+      "Metric": { "Value": 16.3, "Unit": "C", "UnitType": 17 },
+      "Imperial": { "Value": 61.0, "Unit": "F", "UnitType": 18 }
+    },
+    "RelativeHumidity": 49,
+    "Wind": {
+      "Direction": { "Degrees": 248, "Localized": "WSW", "English": "WSW" },
+      "Speed": {
+        "Metric": { "Value": 15.4, "Unit": "km/h", "UnitType": 7 },
+        "Imperial": { "Value": 9.6, "Unit": "mi/h", "UnitType": 9 }
+      }
+    },
+    "UVIndex": 2,
+    "UVIndexText": "Low",
+    "CloudCover": 10,
+    "Pressure": {
+      "Metric": { "Value": 1022.0, "Unit": "mb", "UnitType": 14 },
+      "Imperial": { "Value": 30.18, "Unit": "inHg", "UnitType": 12 }
+    },
+    "MobileLink": "http://www.accuweather.com/en/au/sydney/22889/current-weather/22889",
+    "Link": "http://www.accuweather.com/en/au/sydney/22889/current-weather/22889"
+  }
+]

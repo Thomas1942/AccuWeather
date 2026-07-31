@@ -1,0 +1,68 @@
+[
+  {
+    "DateTime": "2026-07-31T14:00:00+10:00",
+    "EpochDateTime": 1785470400,
+    "WeatherIcon": 3,
+    "IconPhrase": "Partly sunny",
+    "HasPrecipitation": false,
+    "IsDaylight": true,
+    "Temperature": { "Value": 16.7, "Unit": "C", "UnitType": 17 },
+    "RealFeelTemperature": { "Value": 15.1, "Unit": "C", "UnitType": 17 },
+    "RealFeelTemperatureShade": { "Value": 13.9, "Unit": "C", "UnitType": 17 },
+    "WetBulbTemperature": { "Value": 11.8, "Unit": "C", "UnitType": 17 },
+    "DewPoint": { "Value": 7.2, "Unit": "C", "UnitType": 17 },
+    "Wind": {
+      "Speed": { "Value": 16.7, "Unit": "km/h", "UnitType": 7 },
+      "Direction": { "Degrees": 245, "Localized": "WSW", "English": "WSW" }
+    },
+    "WindGust": {
+      "Speed": { "Value": 30.6, "Unit": "km/h", "UnitType": 7 }
+    },
+    "RelativeHumidity": 53,
+    "IndoorRelativeHumidity": 42,
+    "Visibility": { "Value": 24.1, "Unit": "km", "UnitType": 6 },
+    "CloudCover": 40,
+    "Ceiling": { "Value": 9144.0, "Unit": "m", "UnitType": 5 },
+    "UVIndex": 2,
+    "UVIndexText": "Low",
+    "PrecipitationProbability": 6,
+    "ThunderstormProbability": 0,
+    "RainProbability": 6,
+    "SnowProbability": 0,
+    "IceProbability": 0
+  },
+  {
+    "DateTime": "2026-07-31T15:00:00+10:00",
+    "EpochDateTime": 1785474000,
+    "WeatherIcon": 12,
+    "IconPhrase": "Showers",
+    "HasPrecipitation": true,
+    "PrecipitationType": "Rain",
+    "PrecipitationIntensity": "Light",
+    "IsDaylight": true,
+    "Temperature": { "Value": 15.9, "Unit": "C", "UnitType": 17 },
+    "RealFeelTemperature": { "Value": 14.2, "Unit": "C", "UnitType": 17 },
+    "RealFeelTemperatureShade": { "Value": 13.4, "Unit": "C", "UnitType": 17 },
+    "WetBulbTemperature": { "Value": 11.5, "Unit": "C", "UnitType": 17 },
+    "DewPoint": { "Value": 7.8, "Unit": "C", "UnitType": 17 },
+    "Wind": {
+      "Speed": { "Value": 14.8, "Unit": "km/h", "UnitType": 7 },
+      "Direction": { "Degrees": 251, "Localized": "WSW", "English": "WSW" }
+    },
+    "WindGust": {
+      "Speed": { "Value": 27.8, "Unit": "km/h", "UnitType": 7 }
+    },
+    "RelativeHumidity": 58,
+    "IndoorRelativeHumidity": 45,
+    "Visibility": { "Value": 19.3, "Unit": "km", "UnitType": 6 },
+    "CloudCover": 75,
+    "Ceiling": { "Value": 7620.0, "Unit": "m", "UnitType": 5 },
+    "UVIndex": 1,
+    "UVIndexText": "Low",
+    "PrecipitationProbability": 47,
+    "ThunderstormProbability": 8,
+    "RainProbability": 47,
+    "SnowProbability": 0,
+    "IceProbability": 0
+  }
+]

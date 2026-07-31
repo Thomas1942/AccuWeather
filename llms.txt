@@ -1,0 +1,76 @@
+# accuweather-client
+
+> Human-friendly, fully typed Python client for the AccuWeather API. Sync + async clients, CLI, pydantic response models, typed exceptions, retries and quota-aware caching. Python >= 3.10. Install: `pip install 'accuweather-client[all]'` (extras: pandas, async, cli). API key: 32-char token from https://developer.accuweather.com (free tier = 50 requests/day).
+
+## Core usage
+
+```python
+from accuweather_client import WeatherClient
+
+# Exactly ONE location input: city (+optional country), poi, or lat+lon.
+client = WeatherClient(
+    token="32-char-key",
+    city="sydney",            # or country="canada" to disambiguate
+    # poi="Eiffel tower",     # or a point of interest
+    # lat=51.9, lon=-4.8,     # or coordinates
+    metric=True,              # False for imperial
+    language=None,            # e.g. "nl-nl"
+    timeout=10.0, retries=3,
+    cache_ttl=0,              # seconds; >0 caches weather responses
+)
+client.location        # LocationModelItem (lazy, cached; .Key, .LocalizedName, .Country, .GeoPosition)
+client.location_key    # str
+
+client.get_current_conditions()          # -> CurrentConditionsModel: .current_conditions (str), .temperature (float), .weather_text, .to_dict(), .to_pandas_df()
+client.get_daily_forecast(days=5)        # days in {1,5,10,15}; aliases get_1day_forecast()/get_5day_forecast()/get_10day_forecast()/get_15day_forecast()
+#   -> ForecastModel5Days: .text, .forecast_tomorrow, .daily_forecasts[list], .to_dict(), .to_pandas_df(), str() gives emoji summary
+client.get_hourly_forecast(hours=12)     # hours in {1,12,24,72,120}; alias get_hourly_forecast_12h()
+#   -> HourlyForecastModel: .output[list of ForecastModel], .to_pandas_df()
+client.get_alerts()                      # -> AlertsModel: .count, .descriptions
+client.get_indices()                     # -> IndicesModel: .get("running") filters by name
+client.get_historical_conditions(24)     # hours in {6,24} -> HistoricalConditionsModel
+```
+
+## Async (identical method names, awaitable)
+
+```python
+from accuweather_client import AsyncWeatherClient   # requires extra: async (httpx)
+async with AsyncWeatherClient(token=KEY, city="sydney") as client:
+    conditions = await client.get_current_conditions()
+    location = await client.get_location()          # async clients use methods, not properties
+```
+
+## Location search only
+
+```python
+from accuweather_client import LocationClient
+loc = LocationClient(token=KEY)
+loc.search_city("sydney", country=None)   # -> LocationModel; .first is best match, .get_location_key()
+loc.search_poi("Eiffel tower")
+loc.search_geoposition(51.9, -4.8)        # validates ranges
+loc.search_postal_code("1012", country="NL")
+loc.search_ip("203.0.113.7")              # or no arg = caller's IP
+loc.autocomplete("syd")                   # -> list[LocationModelItem]
+```
+
+## Exceptions (all derive from AccuWeatherError)
+
+```python
+from accuweather_client.exceptions import (
+    AccuWeatherError,        # base
+    InvalidTokenError,       # bad token format, or HTTP 401
+    LocationNotFoundError,   # empty location search result
+    RateLimitExceededError,  # HTTP 429 / quota 503; .rate_limit_headers dict
+    ApiRequestError,         # other 4xx or connection failure; .status_code
+    ApiServerError,          # 5xx; .status_code
+)
+```
+ValueError is raised for invalid arguments (conflicting location inputs, unsupported days/hours values).
+
+## Misc
+
+- from accuweather_client.icons import icon_to_emoji, icon_to_description  # AccuWeather icon number (1-44) -> "🌤️" / "Partly Sunny"
+- CLI (extra: cli): `accuweather now|forecast|hourly|alerts --city X [--days 5] [--hours 12] [--poi Y] [--lat --lon] [--token KEY]`; token also read from env ACCUWEATHER_API_KEY or .env.
+- Pandas export needs extra: pandas; methods raise ImportError with install hint otherwise.
+- Models mirror official AccuWeather field names via aliases; unknown API fields are preserved, never a parse error.
+- Free tier gotchas: 10/15-day and 24h+ hourly forecasts need a paid plan; quota errors surface as RateLimitExceededError.

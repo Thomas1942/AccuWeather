@@ -1,17 +1,33 @@
-import re
+"""Shared base models and validators.
+
+Kept for backwards compatibility: earlier versions of this package exposed
+:class:`TokenValidation` as the pydantic mixin that validated the API key.
+New code should rely on :func:`accuweather_client._http.validate_token`.
+"""
 
 from pydantic import BaseModel, field_validator
 
-VALID_TOKEN_REGEX = re.compile(r"^[a-zA-Z0-9]{32}$")
+from accuweather_client._http import (
+    VALID_TOKEN_REGEX,  # noqa: F401  (re-export)
+    validate_token,
+)
 
 
 class TokenValidation(BaseModel):
+    """Pydantic mixin that validates the ``token`` field on construction.
+
+    Attributes:
+        token: A 32-character alphanumeric AccuWeather API key.
+    """
+
     token: str
 
     @field_validator("token")
-    def validate_token(cls, t) -> str:
-        """This function validates wether the api token complies with
-        the token requirements."""
-        if not VALID_TOKEN_REGEX.match(t):
-            raise ValueError(f"Your token, {t}, is not valid ... ")
-        return t
+    @classmethod
+    def validate_token(cls, t: str) -> str:
+        """Validate that the API token matches AccuWeather's key format.
+
+        The token value is never echoed in the error message, so failures
+        are safe to log.
+        """
+        return validate_token(t)
