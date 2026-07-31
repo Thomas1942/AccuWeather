@@ -73,4 +73,4 @@ ValueError is raised for invalid arguments (conflicting location inputs, unsuppo
 - CLI (extra: cli): `accuweather now|forecast|hourly|alerts --city X [--days 5] [--hours 12] [--poi Y] [--lat --lon] [--token KEY]`; token also read from env ACCUWEATHER_API_KEY or .env.
 - Pandas export needs extra: pandas; methods raise ImportError with install hint otherwise.
 - Models mirror official AccuWeather field names via aliases; unknown API fields are preserved, never a parse error.
-- Free tier gotchas: 10/15-day and 24h+ hourly forecasts need a paid plan; quota errors surface as RateLimitExceededError.
+- Free tier gotchas: only locations, current conditions, 1/5-day daily and 1/12-hour hourly forecasts are included. Alerts, indices, historical conditions, 10/15-day and 24h+ hourly forecasts need a paid plan and raise ApiRequestError (HTTP 403) otherwise; quota exhaustion surfaces as RateLimitExceededError.

@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres
 to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- Documentation: alerts, lifestyle indices and historical conditions are
+  **not** part of AccuWeather's free tier (verified against the live API) —
+  the README endpoint table, `llms.txt` and the method docstrings now say so,
+  and the stale "Limited Trial" tier name was removed.
+
 ## [2.0.0] - 2026-07-31
 
 ### Added

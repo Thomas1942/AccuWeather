@@ -41,7 +41,7 @@ Extras: `[pandas]` for DataFrame export, `[async]` for `AsyncWeatherClient`, `[c
 
 ## Getting an API key
 
-Create a free account at [developer.accuweather.com](https://developer.accuweather.com), register an app, and copy its API key. The free "Limited Trial" tier includes 50 requests/day and covers current conditions, 5-day daily and 12-hour hourly forecasts.
+Create a free account at [developer.accuweather.com](https://developer.accuweather.com), register an app, and copy its API key. The free tier includes 50 requests/day and covers location search, current conditions, 1/5-day daily and 1/12-hour hourly forecasts; other endpoints (alerts, indices, historical conditions, longer forecasts) require a paid plan and answer with HTTP 403 otherwise.
 
 ## Quick start
 
@@ -125,11 +125,11 @@ locations.search_ip()                        # geolocate the caller's IP
 | Method | AccuWeather endpoint | Free tier |
 |---|---|---|
 | `get_current_conditions()` | `currentconditions/v1/{key}` | ✅ |
-| `get_historical_conditions(hours=6\|24)` | `currentconditions/v1/{key}/historical[/24]` | ✅ |
+| `get_historical_conditions(hours=6\|24)` | `currentconditions/v1/{key}/historical[/24]` | paid |
 | `get_daily_forecast(days=1\|5\|10\|15)` (+ `get_5day_forecast()` …) | `forecasts/v1/daily/{n}day/{key}` | 1, 5 |
 | `get_hourly_forecast(hours=1\|12\|24\|72\|120)` | `forecasts/v1/hourly/{n}hour/{key}` | 1, 12 |
-| `get_alerts()` | `alerts/v1/{key}` | ✅ |
-| `get_indices(index_id=None)` | `indices/v1/daily/1day/{key}` | ✅ |
+| `get_alerts()` | `alerts/v1/{key}` | paid |
+| `get_indices(index_id=None)` | `indices/v1/daily/1day/{key}` | paid |
 | `LocationClient.search_city/poi/geoposition/postal_code/ip/autocomplete` | `locations/v1/…` | ✅ |
 
 ## Error handling

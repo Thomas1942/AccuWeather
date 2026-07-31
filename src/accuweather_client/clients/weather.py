@@ -173,6 +173,9 @@ class WeatherClient:
     ) -> HistoricalConditionsModel:
         """Retrieve past observed conditions for the last 6 or 24 hours.
 
+        Requires a paid AccuWeather plan; free-tier keys receive HTTP 403
+        (raised as :class:`~accuweather_client.exceptions.ApiRequestError`).
+
         Args:
             hours: Either ``6`` or ``24``.
 
@@ -276,6 +279,9 @@ class WeatherClient:
     def get_alerts(self) -> AlertsModel:
         """Retrieve active severe-weather alerts for the location.
 
+        Requires a paid AccuWeather plan; free-tier keys receive HTTP 403
+        (raised as :class:`~accuweather_client.exceptions.ApiRequestError`).
+
         Returns:
             AlertsModel: ``.count`` and ``.descriptions`` summarize the
             active alerts; the list is empty when there are none.
@@ -284,6 +290,9 @@ class WeatherClient:
 
     def get_indices(self, index_id: int | None = None) -> IndicesModel:
         """Retrieve today's lifestyle indices (pollen, UV, running, ...).
+
+        Requires a paid AccuWeather plan; free-tier keys receive HTTP 403
+        (raised as :class:`~accuweather_client.exceptions.ApiRequestError`).
 
         Args:
             index_id: Optional AccuWeather index group ID to restrict the

@@ -13,6 +13,10 @@ Items marked 🟢 are good first issues.
 
 ## 2.x
 
+- `Authorization: Bearer` header authentication (keeps keys out of URLs; the
+  relaunched developer portal supports it alongside the `apikey` parameter)
+- Longer forecast ranges where plans allow them (daily 25/45/90 days, hourly
+  240/360 h — currently Enterprise-only upstream)
 - Weather alarms and precipitation "minute-cast" (paid-tier endpoints)
 - Locale-aware output for `current_conditions` / `forecast_tomorrow` strings
 - MkDocs documentation site with auto-generated API reference
