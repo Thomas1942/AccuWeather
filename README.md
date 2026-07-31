@@ -4,6 +4,7 @@
 [![Python versions](https://img.shields.io/pypi/pyversions/accuweather-client)](https://pypi.org/project/accuweather-client/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![CI](https://github.com/Thomas1942/AccuWeather/actions/workflows/ci.yml/badge.svg)](https://github.com/Thomas1942/AccuWeather/actions/workflows/ci.yml)
+[![Downloads](https://img.shields.io/pypi/dm/accuweather-client)](https://pypistats.org/packages/accuweather-client)
 [![Typed](https://img.shields.io/badge/types-typed-brightgreen)](https://peps.python.org/pep-0561/)
 [![Code style: ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
@@ -40,7 +41,7 @@ Extras: `[pandas]` for DataFrame export, `[async]` for `AsyncWeatherClient`, `[c
 
 ## Getting an API key
 
-Create a free account at [developer.accuweather.com](https://developer.accuweather.com), register an app, and copy its 32-character key. The free "Limited Trial" tier includes 50 requests/day and covers current conditions, 5-day daily and 12-hour hourly forecasts.
+Create a free account at [developer.accuweather.com](https://developer.accuweather.com), register an app, and copy its API key. The free "Limited Trial" tier includes 50 requests/day and covers current conditions, 5-day daily and 12-hour hourly forecasts.
 
 ## Quick start
 
@@ -169,7 +170,7 @@ ruff check .    # lint + format
 mypy            # type check
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines and [CHANGELOG.md](CHANGELOG.md) for release history. Contributions are welcome — good first issues are new endpoints (air quality, radar imagery) and more localized output.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines, [CHANGELOG.md](CHANGELOG.md) for release history, [ROADMAP.md](ROADMAP.md) for what's planned, and our [Code of Conduct](CODE_OF_CONDUCT.md). Contributions are welcome — issues labeled [`good first issue`](https://github.com/Thomas1942/AccuWeather/labels/good%20first%20issue) are a great place to start.
 
 ## License
 

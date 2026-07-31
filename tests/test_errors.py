@@ -15,7 +15,7 @@ from accuweather_client.exceptions import (
 
 
 @pytest.mark.parametrize(
-    "bad_token", ["", "short", "x" * 33, "!" * 32, None, 12345]
+    "bad_token", ["", "short", "x" * 100, "!" * 32, None, 12345]
 )
 def test_invalid_token_format_rejected(bad_token):
     with pytest.raises(InvalidTokenError) as excinfo:

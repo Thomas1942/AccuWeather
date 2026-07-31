@@ -1,6 +1,6 @@
 # accuweather-client
 
-> Human-friendly, fully typed Python client for the AccuWeather API. Sync + async clients, CLI, pydantic response models, typed exceptions, retries and quota-aware caching. Python >= 3.10. Install: `pip install 'accuweather-client[all]'` (extras: pandas, async, cli). API key: 32-char token from https://developer.accuweather.com (free tier = 50 requests/day).
+> Human-friendly, fully typed Python client for the AccuWeather API. Sync + async clients, CLI, pydantic response models, typed exceptions, retries and quota-aware caching. Python >= 3.10. Install: `pip install 'accuweather-client[all]'` (extras: pandas, async, cli). API key: token from https://developer.accuweather.com (free tier = 50 requests/day).
 
 ## Core usage
 
@@ -9,7 +9,7 @@ from accuweather_client import WeatherClient
 
 # Exactly ONE location input: city (+optional country), poi, or lat+lon.
 client = WeatherClient(
-    token="32-char-key",
+    token="your-api-key",
     city="sydney",            # or country="canada" to disambiguate
     # poi="Eiffel tower",     # or a point of interest
     # lat=51.9, lon=-4.8,     # or coordinates

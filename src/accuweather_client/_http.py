@@ -30,8 +30,11 @@ BASE_URL = "https://dataservice.accuweather.com/"
 DEFAULT_TIMEOUT = 10.0
 DEFAULT_RETRIES = 3
 
-#: AccuWeather API keys are 32 alphanumeric characters.
-VALID_TOKEN_REGEX = re.compile(r"^[a-zA-Z0-9]{32}$")
+#: AccuWeather API keys: classic keys are 32 alphanumeric characters, but
+#: keys issued by the newer developer portal are longer and may contain
+#: ``_``, ``-`` or percent-encoded characters. Validate the shape loosely;
+#: the API itself is the final authority (HTTP 401 -> InvalidTokenError).
+VALID_TOKEN_REGEX = re.compile(r"^[A-Za-z0-9%_-]{20,64}$")
 
 
 def validate_token(token: str) -> str:
@@ -50,8 +53,8 @@ def validate_token(token: str) -> str:
     if not isinstance(token, str) or not VALID_TOKEN_REGEX.match(token):
         raise InvalidTokenError(
             "The provided API token is not valid. AccuWeather tokens are "
-            "32 alphanumeric characters - create one at "
-            "https://developer.accuweather.com."
+            "20-64 characters (letters, digits, '_', '-' or '%') - create "
+            "one at https://developer.accuweather.com."
         )
     return token
 
@@ -125,6 +128,14 @@ def raise_for_response(
             f"(HTTP {status_code}). The free tier allows 50 calls/day.",
             status_code=status_code,
             rate_limit_headers=rate_headers,
+        )
+    if status_code == 403:
+        raise ApiRequestError(
+            f"The AccuWeather API refused the request to {url} (HTTP 403). "
+            "This usually means the endpoint is not included in your "
+            "AccuWeather plan (e.g. alerts, indices, historical data and "
+            "10/15-day forecasts require a paid tier).",
+            status_code=status_code,
         )
     if status_code < 500:
         raise ApiRequestError(

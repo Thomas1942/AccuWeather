@@ -107,3 +107,39 @@ def test_deprecated_get_location_model_still_works(token, location_payload):
     with pytest.warns(DeprecationWarning):
         result = get_location_model(city="sydney", token=token)
     assert result.location.get_location_key() == "22889"
+
+
+@responses.activate
+def test_autocomplete_slim_payload(token):
+    # Autocomplete returns trimmed objects: no EnglishName inside Country.
+    responses.get(
+        f"{BASE}/locations/v1/cities/autocomplete",
+        json=[
+            {
+                "Version": 1,
+                "Key": "22889",
+                "Type": "City",
+                "Rank": 21,
+                "LocalizedName": "Sydney",
+                "Country": {"ID": "AU", "LocalizedName": "Australia"},
+                "AdministrativeArea": {
+                    "ID": "NSW",
+                    "LocalizedName": "New South Wales",
+                },
+            }
+        ],
+    )
+    (suggestion,) = LocationClient(token=token).autocomplete("syd")
+    assert suggestion.Country.name == "Australia"
+    assert "Sydney, Australia" in str(suggestion)
+
+
+@responses.activate
+def test_http_403_mentions_plan_tier(token):
+    responses.get(
+        f"{BASE}/locations/v1/cities/search", body="denied", status=403
+    )
+    from accuweather_client.exceptions import ApiRequestError
+
+    with pytest.raises(ApiRequestError, match="AccuWeather plan"):
+        LocationClient(token=token).search_city("sydney")

@@ -47,9 +47,11 @@ def test_cli_forecast_table():
     assert "Partly sunny" in result.output
 
 
-def test_cli_requires_token(monkeypatch):
+def test_cli_requires_token(monkeypatch, tmp_path):
     monkeypatch.delenv("ACCUWEATHER_API_KEY", raising=False)
     monkeypatch.delenv("API_TOKEN", raising=False)
+    # Run outside the repo so a developer's real .env file is not picked up.
+    monkeypatch.chdir(tmp_path)
     result = runner.invoke(app, ["now", "--city", "sydney"])
     assert result.exit_code == 2
     assert "No API key" in result.output

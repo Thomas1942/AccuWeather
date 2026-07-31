@@ -5,7 +5,7 @@ coordinates - and get typed, documented pydantic models back.
 
 Quick start:
     >>> from accuweather_client import WeatherClient
-    >>> client = WeatherClient(token="your-32-char-api-key", city="sydney")
+    >>> client = WeatherClient(token="your-api-key", city="sydney")
     >>> client.get_current_conditions().current_conditions
     >>> client.get_5day_forecast().forecast_tomorrow
 

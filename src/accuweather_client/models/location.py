@@ -16,19 +16,30 @@ class _ApiModel(BaseModel):
 
 
 class RegionModel(_ApiModel):
-    """A world region, e.g. Oceania."""
+    """A world region, e.g. Oceania.
+
+    ``EnglishName`` is omitted by slim endpoints such as autocomplete.
+    """
 
     ID: str
     LocalizedName: str
-    EnglishName: str
+    EnglishName: str | None = None
 
 
 class CountryModel(_ApiModel):
-    """A country, identified by its ISO 3166-1 alpha-2 code."""
+    """A country, identified by its ISO 3166-1 alpha-2 code.
+
+    ``EnglishName`` is omitted by slim endpoints such as autocomplete.
+    """
 
     ID: str
     LocalizedName: str
-    EnglishName: str
+    EnglishName: str | None = None
+
+    @property
+    def name(self) -> str:
+        """The country's English name, falling back to the localized one."""
+        return self.EnglishName or self.LocalizedName
 
 
 class AdministrativeAreaModel(_ApiModel):
@@ -36,7 +47,7 @@ class AdministrativeAreaModel(_ApiModel):
 
     ID: str
     LocalizedName: str
-    EnglishName: str
+    EnglishName: str | None = None
     Level: int | None = None
     LocalizedType: str | None = None
     EnglishType: str | None = None
@@ -117,7 +128,7 @@ class LocationModelItem(_ApiModel):
     ParentCity: ParentCityModel | None = None
 
     def __str__(self) -> str:
-        country = self.Country.EnglishName if self.Country else "?"
+        country = self.Country.name if self.Country else "?"
         return f"{self.LocalizedName}, {country} (key={self.Key})"
 
 

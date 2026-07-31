@@ -17,7 +17,7 @@ class TokenValidation(BaseModel):
     """Pydantic mixin that validates the ``token`` field on construction.
 
     Attributes:
-        token: A 32-character alphanumeric AccuWeather API key.
+        token: An AccuWeather API key (20-64 chars).
     """
 
     token: str
