@@ -1,226 +1,234 @@
-"""
-accuweather_client.py
+"""Client for the AccuWeather Locations API.
 
-This module provides an API client for interacting with the AccuWeather
-location API. It includes classes for handling location-based requests, either
-by Point of Interest (POI) or by city, and it validates the necessary inputs
-before making the requests.
+Every weather endpoint needs an AccuWeather *location key*. This module
+resolves human-friendly inputs - a city name, a point of interest, a
+lat/lon pair, a postal code, or an IP address - into such a key.
 
-Classes:
-    - LocationBaseClient: Base class for handling location-based API requests.
-    - LocationPOIClient: API client for fetching location data by Point of
-      Interest (POI).
-    - LocationCityClient: API client for fetching location data by city name.
-
-Functions:
-    - get_location_model: Factory function to initialize the correct client
-      based on the input parameters.
+Example:
+    >>> from accuweather_client.clients import LocationClient
+    >>> locations = LocationClient(token=API_KEY)
+    >>> sydney = locations.search_city("sydney").first
+    >>> sydney.Key
+    '22889'
+    >>> locations.search_city("sydney", country="canada").first
+    Sydney, Canada (key=...)
 """
 
-from urllib import parse
-from typing import Any, Dict, Optional
+import warnings
+from typing import Any
 
-from pydantic import Field, model_validator
-from requests import Session
-
-from accuweather_client.models import TokenValidation, LocationModel
-
-
-class LocationBaseClient(TokenValidation):
-    """
-    Base API client for interacting with the location API of AccuWeather.
-
-    Attributes:
-        session (Session): A requests session used for making HTTP requests.
-        location (Optional[LocationModel]): The location model generated from
-        the API response. query_url (Optional[str]): The URL used for making
-        the location API request.
-    """
-
-    session: type = Session
-    location: Optional[LocationModel] = None
-    query_url: Optional[str] = None
-
-    @model_validator(mode="before")
-    @classmethod
-    def poi_or_city_validation(cls, values: Dict[str, Any]) -> Dict[str, Any]:
-        """
-        Validates that the client is initiated with either a city or a POI.
-
-        Args:
-            values (Dict[str, Any]): The dictionary of values passed during
-            initialization.
-
-        Returns:
-            Dict[str, Any]: The validated dictionary of values.
-
-        Raises:
-            ValueError: If neither 'city' nor 'poi' is provided in the values.
-        """
-        if (
-            not values.get("city")
-            and not values.get("poi")
-            and not values.get("lat")
-            and not values.get("lon")
-        ):
-            raise ValueError(
-                'At least "city", "poi" or a "lat lon" combination must be provided.'
-            )
-        return values
-
-    @model_validator(mode="after")
-    @classmethod
-    def create_location_attribute(
-        cls, values: Dict[str, Any]
-    ) -> Dict[str, Any]:
-        """
-        Creates the location attribute by making a request to the AccuWeather
-        API.
-
-        Args:
-            values (Dict[str, Any]): The dictionary of values passed during
-            initialization.
-
-        Returns:
-            Dict[str, Any]: The dictionary of values with the location
-            attribute added.
-
-        Raises:
-            ValueError: If the API request fails or if the location data could
-            not be fetched.
-        """
-        loc_session = cls.model_fields["session"].default()
-        try:
-            response = loc_session.request(
-                method="GET",
-                url=values.query_url,
-                params={"apikey": values.token, "details": "true"},
-            )
-            response.raise_for_status()
-            values.location = LocationModel(response=response.json())
-        except Exception as e:
-            raise ValueError(f"Failed to fetch location data: {e}")
-        return values
+from accuweather_client._http import (
+    DEFAULT_RETRIES,
+    DEFAULT_TIMEOUT,
+    Transport,
+)
+from accuweather_client.exceptions import LocationNotFoundError
+from accuweather_client.models import LocationModel, LocationModelItem
 
 
-class LocationCityClient(LocationBaseClient):
-    """
-    API client for fetching location data by city name from the AccuWeather
-    API.
+class LocationClient:
+    """Resolves cities, POIs, coordinates, postal codes and IPs to locations.
+
+    Args:
+        token: A valid AccuWeather API key.
+        language: BCP-47 language code for localized location names.
+        timeout: Per-request timeout in seconds.
+        retries: Automatic retries for transient failures.
 
     Attributes:
-        city (str): The city name for which to fetch location data. country
-        (Optional[str]): The country name associated with the city (optional).
-        base_url (str): The base URL for the city search endpoint.
+        transport: The underlying HTTP transport (shared with
+            :class:`~accuweather_client.clients.WeatherClient` when created
+            through it, so both use one connection pool).
     """
 
-    city: str
-    country: Optional[str] = None
-    base_url: str = "http://dataservice.accuweather.com/locations/v1/"
+    def __init__(
+        self,
+        token: str,
+        language: str | None = None,
+        timeout: float = DEFAULT_TIMEOUT,
+        retries: int = DEFAULT_RETRIES,
+        transport: Transport | None = None,
+    ):
+        self.transport = transport or Transport(
+            token, timeout=timeout, retries=retries
+        )
+        self.language = language
 
-    @model_validator(mode="before")
-    @classmethod
-    def set_location_attributes(cls, values: Dict[str, Any]) -> Dict[str, Any]:
+    # -- internal helpers ------------------------------------------------
+
+    def _get(self, endpoint: str, **extra: Any) -> Any:
+        """Perform a Locations API request with common parameters."""
+        return self.transport.get(
+            endpoint,
+            language=self.language,
+            extra=extra or None,
+        )
+
+    @staticmethod
+    def _wrap(payload: Any, query: str) -> LocationModel:
+        """Wrap a raw payload in a LocationModel, or raise if empty.
+
+        Raises:
+            LocationNotFoundError: If the API found no matching location.
         """
-        Sets the query URL for the city search based on the provided city and
-        country.
+        if payload is None or payload == [] or payload == {}:
+            raise LocationNotFoundError(
+                f"No AccuWeather location matched {query!r}. Try a "
+                "different spelling, or add a country name."
+            )
+        return LocationModel(response=payload)
+
+    # -- public search methods -------------------------------------------
+
+    def search_city(
+        self, city: str, country: str | None = None
+    ) -> LocationModel:
+        """Find locations by city name, optionally narrowed by country.
 
         Args:
-            values (Dict[str, Any]): The dictionary of values passed during
-            initialization.
+            city: The city name, e.g. ``"sydney"``.
+            country: Optional country name to disambiguate cities that
+                exist in several countries.
 
         Returns:
-            Dict[str, Any]: The dictionary of values with the query URL set.
+            A :class:`LocationModel`; ``.first`` is the best-ranked match.
+
+        Raises:
+            LocationNotFoundError: If no location matched.
         """
-        if not values.get("country"):
-            url = f"{cls.model_fields['base_url'].default}cities/search?q={values['city']}"
+        if country:
+            payload = self._get("locations/v1/search", q=f"{city} {country}")
         else:
-            url = f"{cls.model_fields['base_url'].default}search?q={values['city']}%20{values['country']}"
-        values["query_url"] = url
-        return values
+            payload = self._get("locations/v1/cities/search", q=city)
+        return self._wrap(
+            payload, f"{city}{', ' + country if country else ''}"
+        )
 
+    def search_poi(self, poi: str) -> LocationModel:
+        """Find locations by point of interest, e.g. ``"Eiffel tower"``.
 
-class LocationPOIClient(LocationBaseClient):
-    """
-    API client for fetching location data by Point of Interest (POI) from the
-    AccuWeather API.
-
-    Attributes:
-        poi (str): The Point of Interest for which to fetch location data.
-        base_url (str): The base URL for the POI search endpoint.
-    """
-
-    poi: str
-    base_url: str = (
-        "http://dataservice.accuweather.com/locations/v1/poi/search?q="
-    )
-
-    @model_validator(mode="before")
-    @classmethod
-    def set_location_attributes(cls, values: Dict[str, Any]) -> Dict[str, Any]:
+        Raises:
+            LocationNotFoundError: If no location matched.
         """
-        Sets the query URL for the POI search based on the provided POI.
+        payload = self._get("locations/v1/poi/search", q=poi)
+        return self._wrap(payload, poi)
+
+    def search_geoposition(self, lat: float, lon: float) -> LocationModel:
+        """Find the location at a latitude/longitude pair.
 
         Args:
-            values (Dict[str, Any]): The dictionary of values passed during
-            initialization.
+            lat: Latitude in decimal degrees (-90 to 90).
+            lon: Longitude in decimal degrees (-180 to 180).
 
-        Returns:
-            Dict[str, Any]: The dictionary of values with the query URL set.
+        Raises:
+            ValueError: If the coordinates are out of range.
+            LocationNotFoundError: If no location matched.
         """
-        url = cls.model_fields["base_url"].default + parse.quote(
-            values.get("poi")
+        if not -90 <= lat <= 90:
+            raise ValueError("Latitude must be between -90 and 90.")
+        if not -180 <= lon <= 180:
+            raise ValueError("Longitude must be between -180 and 180.")
+        payload = self._get(
+            "locations/v1/cities/geoposition/search", q=f"{lat},{lon}"
         )
-        values["query_url"] = url
-        return values
+        return self._wrap(payload, f"({lat}, {lon})")
 
-
-class LocationGEOClient(LocationBaseClient):
-    """
-    API client for fetching location data by latitude and longitude from the
-    AccuWeather API.
-
-    Attributes:
-        lat (float): The latitude for which to fetch location data.
-        lon (float): The longitude for which to fetch location data.
-        base_url (str): The base URL for the POI search endpoint.
-    """
-
-    lat: float = Field(
-        ..., ge=-90, le=90, description="Latitude must be between -90 and 90."
-    )
-    lon: float = Field(
-        ...,
-        ge=-180,
-        le=180,
-        description="Longitude must be between -180 and 180.",
-    )
-    base_url: str = (
-        "http://dataservice.accuweather.com/locations/v1/cities/geoposition/search?q="
-    )
-
-    @model_validator(mode="before")
-    @classmethod
-    def set_location_attributes(cls, values: Dict[str, Any]) -> Dict[str, Any]:
-        """
-        Sets the query URL for the lat-lon search based on the provided
-        latitude and longitude.
+    def search_postal_code(
+        self, code: str, country: str | None = None
+    ) -> LocationModel:
+        """Find locations by postal code.
 
         Args:
-            values (Dict[str, Any]): The dictionary of values passed during
-            initialization.
+            code: The postal code, e.g. ``"1012"`` or ``"90210"``.
+            country: Optional ISO country code to scope the search, e.g.
+                ``"NL"``.
+
+        Raises:
+            LocationNotFoundError: If no location matched.
+        """
+        endpoint = (
+            f"locations/v1/postalcodes/{country}/search"
+            if country
+            else "locations/v1/postalcodes/search"
+        )
+        payload = self._get(endpoint, q=code)
+        return self._wrap(payload, code)
+
+    def search_ip(self, ip: str | None = None) -> LocationModel:
+        """Find the location of an IP address.
+
+        Args:
+            ip: The IP address to look up. When omitted, the API uses the
+                caller's own IP address.
+
+        Raises:
+            LocationNotFoundError: If no location matched.
+        """
+        extra = {"q": ip} if ip else {}
+        payload = self._get("locations/v1/cities/ipaddress", **extra)
+        return self._wrap(payload, ip or "your IP address")
+
+    def autocomplete(self, query: str) -> list[LocationModelItem]:
+        """Return autocomplete suggestions for a partial city name.
+
+        Args:
+            query: The partial name, e.g. ``"syd"``.
 
         Returns:
-            Dict[str, Any]: The dictionary of values with the query URL set.
+            A (possibly empty) list of matching locations.
         """
-        url = (
-            cls.model_fields["base_url"].default
-            + str(values.get("lat"))
-            + ","
-            + str(values.get("lon"))
+        payload = self.transport.get(
+            "locations/v1/cities/autocomplete",
+            details=False,
+            language=self.language,
+            extra={"q": query},
         )
-        values["query_url"] = url
-        return values
+        return [LocationModelItem(**item) for item in payload or []]
+
+    def resolve(
+        self,
+        city: str | None = None,
+        country: str | None = None,
+        poi: str | None = None,
+        lat: float | None = None,
+        lon: float | None = None,
+    ) -> LocationModel:
+        """Resolve whichever location input was given to a location.
+
+        Exactly one of ``city``, ``poi`` or the ``lat``/``lon`` pair must
+        be provided.
+
+        Raises:
+            ValueError: If the combination of arguments is invalid.
+            LocationNotFoundError: If no location matched.
+        """
+        if city and poi:
+            raise ValueError(
+                'Only one of "city" or "poi" can be provided, not both.'
+            )
+        if city:
+            return self.search_city(city, country=country)
+        if poi:
+            return self.search_poi(poi)
+        if lat is not None and lon is not None:
+            return self.search_geoposition(lat, lon)
+        if lat is not None or lon is not None:
+            raise ValueError('You must provide both "lat" and "lon".')
+        raise ValueError(
+            'You must provide either a "city", a "poi" or a '
+            '"lat lon" combination.'
+        )
+
+
+#: Deprecated alias kept for v1 imports; use :class:`LocationClient`.
+LocationBaseClient = LocationClient
+
+
+class _ResolvedLocation:
+    """Return type of the deprecated :func:`get_location_model` factory."""
+
+    def __init__(self, location: LocationModel):
+        self.location = location
 
 
 def get_location_model(
@@ -228,38 +236,25 @@ def get_location_model(
     poi: str | None = None,
     lat: float | None = None,
     lon: float | None = None,
-    **kwargs,
-) -> LocationBaseClient:
+    country: str | None = None,
+    token: str = "",
+    **kwargs: Any,
+) -> _ResolvedLocation:
+    """Resolve a location the v1 way. Deprecated.
+
+    .. deprecated:: 2.0
+        Use :class:`LocationClient` and its ``resolve``/``search_*``
+        methods instead. This wrapper only exists so v1 code keeps
+        working; it returns an object with a ``.location`` attribute
+        holding the :class:`LocationModel`.
     """
-    Factory function to initialize the correct location client based on the
-    provided parameters.
-
-    Args:
-        city (str, optional): The city name for which to fetch location data.
-        poi (str, optional): The Point of Interest for which to fetch location
-        data.
-        **kwargs: Additional keyword arguments passed to the client classes.
-
-    Returns:
-        LocationBaseClient: An instance of either LocationCityClient or
-        LocationPOIClient.
-
-    Raises:
-        ValueError: If both 'city' and 'poi' are provided, or if neither is
-        provided.
-    """
-    if city and poi:
-        raise ValueError(
-            'Only one of "city" or "poi" can be provided, not both.'
-        )
-    if city:
-        return LocationCityClient(city=city, **kwargs)
-    if poi:
-        return LocationPOIClient(poi=poi, **kwargs)
-    if isinstance(lat, float) and isinstance(lon, float):
-        return LocationGEOClient(lat=lat, lon=lon, **kwargs)
-    if lat or lon:
-        raise ValueError('You must provide both "lat" and "lon".')
-    raise ValueError(
-        'You must provide either a "city", a "poi" or a "lat lon" combination.'
+    warnings.warn(
+        "get_location_model() is deprecated; use LocationClient instead.",
+        DeprecationWarning,
+        stacklevel=2,
     )
+    client = LocationClient(token=token)
+    model = client.resolve(
+        city=city, country=country, poi=poi, lat=lat, lon=lon
+    )
+    return _ResolvedLocation(model)

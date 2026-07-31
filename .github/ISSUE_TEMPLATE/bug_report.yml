@@ -1,0 +1,36 @@
+name: Bug report
+description: Something is broken or behaves unexpectedly
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Also tell us what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal code to reproduce
+      description: A short snippet we can run. Never include your API key.
+      render: python
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: accuweather-client version
+      placeholder: "e.g. 2.0.0 (pip show accuweather-client)"
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python version and OS
+      placeholder: "e.g. Python 3.12 on Ubuntu 24.04"
+  - type: textarea
+    id: traceback
+    attributes:
+      label: Full traceback (if any)
+      render: text

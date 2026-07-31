@@ -1,0 +1,25 @@
+name: Feature request
+description: Suggest a new endpoint, option, or improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: What would you like to happen?
+      description: >
+        If it's a new AccuWeather endpoint, a link to its page on
+        https://developer.accuweather.com/apis helps a lot.
+    validations:
+      required: true
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Contribution
+      options:
+        - label: I'd be willing to open a PR for this (see CONTRIBUTING.md)

@@ -1,0 +1,26 @@
+[
+  {
+    "Name": "Running Forecast",
+    "ID": 1,
+    "Ascending": true,
+    "LocalDateTime": "2026-07-31T07:00:00+10:00",
+    "EpochDateTime": 1785445200,
+    "Value": 7.6,
+    "Category": "Very Good",
+    "CategoryValue": 4,
+    "MobileLink": "http://www.accuweather.com/en/au/sydney/22889/running-weather/22889",
+    "Link": "http://www.accuweather.com/en/au/sydney/22889/running-weather/22889"
+  },
+  {
+    "Name": "Outdoor Barbecue",
+    "ID": 24,
+    "Ascending": true,
+    "LocalDateTime": "2026-07-31T07:00:00+10:00",
+    "EpochDateTime": 1785445200,
+    "Value": 5.1,
+    "Category": "Fair",
+    "CategoryValue": 3,
+    "MobileLink": "http://www.accuweather.com/en/au/sydney/22889/barbecue-weather/22889",
+    "Link": "http://www.accuweather.com/en/au/sydney/22889/barbecue-weather/22889"
+  }
+]
