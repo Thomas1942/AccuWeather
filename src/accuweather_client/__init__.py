@@ -12,7 +12,7 @@ Quick start:
 See https://github.com/Thomas1942/AccuWeather for full documentation.
 """
 
-__version__ = "2.0.0"
+__version__ = "2.0.1"
 
 from accuweather_client.clients.location import (  # noqa: E402
     LocationClient,

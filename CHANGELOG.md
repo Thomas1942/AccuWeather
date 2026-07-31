@@ -4,9 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres
 to [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.0.1] - 2026-07-31
 
 ### Fixed
+- The `pandas` extra now requires `pandas>=2.2.2` (was `>=2.0`). Older floors
+  allowed resolvers to pair pandas 2.0/2.1 with numpy 2.x, which crashes at
+  import time with a binary-incompatibility error; 2.2.2 is the first pandas
+  release compatible with numpy 2.
 - Documentation: alerts, lifestyle indices and historical conditions are
   **not** part of AccuWeather's free tier (verified against the live API) —
   the README endpoint table, `llms.txt` and the method docstrings now say so,
