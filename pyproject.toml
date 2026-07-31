@@ -67,7 +67,7 @@ dev = [
     "responses>=0.25",
     "respx>=0.21",
     "ruff>=0.6",
-    "mypy>=1.11",
+    "mypy>=2.3.0",
     "pre-commit>=3",
     "python-dotenv>=1",
 ]
